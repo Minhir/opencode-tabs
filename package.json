@@ -1,8 +1,12 @@
 {
   "name": "opencode-tabs",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "Session tabs for the OpenCode TUI",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Minhir/opencode-tabs.git"
+  },
   "keywords": [
     "opencode",
     "opencode-plugin"

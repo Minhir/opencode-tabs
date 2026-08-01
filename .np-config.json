@@ -1,0 +1,4 @@
+{
+  "packageManager": "bun",
+  "testScript": "check"
+}
