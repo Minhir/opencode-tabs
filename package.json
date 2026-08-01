@@ -1,6 +1,6 @@
 {
   "name": "opencode-tabs",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Session tabs for the OpenCode TUI",
   "license": "MIT",
   "repository": {
