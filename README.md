@@ -5,6 +5,8 @@ Session tabs for the OpenCode TUI.
 - **Quick navigation** - Switch between sessions with a single click.
 - **Session status** - See which sessions are busy or need attention.
 
+<img src="media/demo.gif" width="630" alt="OpenCode tabs demo">
+
 ## Install
 
 For the current project:
