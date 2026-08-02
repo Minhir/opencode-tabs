@@ -1,5 +1,8 @@
 # opencode-tabs
 
+[![NPM Version](https://img.shields.io/npm/v/opencode-tabs)](https://www.npmjs.com/package/opencode-tabs)
+![GitHub License](https://img.shields.io/github/license/Minhir/opencode-tabs)
+
 Session tabs for the OpenCode TUI.
 
 - **Quick navigation** - Switch between sessions with a single click.
