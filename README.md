@@ -34,3 +34,32 @@ Or, add the package directly to `.opencode/tui.json`:
 ```
 
 Restart OpenCode after the installation.
+
+## Keyboard navigation
+
+The `Next tab`, `Previous tab`, and `Close tab` commands are available in the
+command palette. They have no keybindings by default. To open a new tab, use
+OpenCode's built-in `New session` command. Check the
+[OpenCode keybinds documentation](https://opencode.ai/docs/keybinds/).
+
+To enable keyboard navigation, configure the plugin with options:
+
+```json
+{
+  "$schema": "https://opencode.ai/tui.json",
+  "plugin": [
+    [
+      "opencode-tabs",
+      {
+        "keybinds": {
+          "next": "<leader>]",
+          "previous": "<leader>[",
+          "close": "<leader>w"
+        }
+      }
+    ]
+  ]
+}
+```
+
+Restart OpenCode after changing the configuration.

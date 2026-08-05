@@ -9,13 +9,22 @@ import {
   TABS_BOTTOM_MARGIN,
 } from "../tabsLayout.js";
 import { createSessionTabsController } from "./sessionTabsController.js";
+import {
+  createSessionTabsKeymap,
+  type TabBinding,
+} from "./sessionTabsKeymap.js";
 
 type SessionTabsProps = {
   api: TuiPluginApi;
+  bindings: readonly TabBinding[];
 };
 
 export function SessionTabs(props: SessionTabsProps) {
-  const { tabs, activeRootID, close } = createSessionTabsController(props.api);
+  const controller = createSessionTabsController(props.api);
+
+  createSessionTabsKeymap(props.api, props.bindings, controller);
+
+  const { tabs, activeRootID, close } = controller;
   const [boxWidth, setBoxWidth] = createSignal<number | null>(null);
   const tabWidth = createMemo(() => {
     const width = boxWidth();
