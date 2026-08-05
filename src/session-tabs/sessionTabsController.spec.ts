@@ -97,6 +97,181 @@ function deferred<T>() {
 }
 
 describe("session tabs controller", () => {
+  it("selects an edge tab when no tab is active", async () => {
+    const key = tabStorageKey({ projectID: "project-one", path: "" });
+    const storage = new Map<string, unknown>([
+      [
+        key,
+        persistedTabs([
+          { sessionID: "one", title: "One", lastActiveTs: 1 },
+          { sessionID: "two", title: "Two", lastActiveTs: 2 },
+          { sessionID: "three", title: "Three", lastActiveTs: 3 },
+        ]),
+      ],
+    ]);
+    const { api, navigate } = createApi({
+      localSessions: {
+        one: { id: "one", title: "One" },
+        two: { id: "two", title: "Two" },
+        three: { id: "three", title: "Three" },
+      },
+      storage,
+    });
+    let controller!: ReturnType<typeof createSessionTabsController>;
+    const dispose = createRoot((dispose) => {
+      controller = createSessionTabsController(api);
+      return dispose;
+    });
+
+    try {
+      await vi.waitFor(() => {
+        expect(controller.activeRootID()).toBeUndefined();
+        expect(controller.tabs().map((item) => item.sessionID)).toEqual([
+          "one",
+          "two",
+          "three",
+        ]);
+      });
+
+      expect(controller.next()).toBe(true);
+      expect(navigate).toHaveBeenLastCalledWith("session", {
+        sessionID: "one",
+      });
+
+      expect(controller.previous()).toBe(true);
+      expect(navigate).toHaveBeenLastCalledWith("session", {
+        sessionID: "three",
+      });
+    } finally {
+      dispose();
+    }
+  });
+
+  it("wraps next navigation from the last tab to the first", async () => {
+    const key = tabStorageKey({ projectID: "project-one", path: "" });
+    const storage = new Map<string, unknown>([
+      [
+        key,
+        persistedTabs([
+          { sessionID: "one", title: "One", lastActiveTs: 1 },
+          { sessionID: "two", title: "Two", lastActiveTs: 2 },
+          { sessionID: "three", title: "Three", lastActiveTs: 3 },
+        ]),
+      ],
+    ]);
+    const { api, navigate } = createApi({
+      routeSessionID: "three",
+      localSessions: {
+        one: { id: "one", title: "One" },
+        two: { id: "two", title: "Two" },
+        three: { id: "three", title: "Three" },
+      },
+      storage,
+    });
+    let controller!: ReturnType<typeof createSessionTabsController>;
+    const dispose = createRoot((dispose) => {
+      controller = createSessionTabsController(api);
+      return dispose;
+    });
+
+    try {
+      await vi.waitFor(() => {
+        expect(controller.activeRootID()).toBe("three");
+        expect(controller.tabs().map((item) => item.sessionID)).toEqual([
+          "one",
+          "two",
+          "three",
+        ]);
+      });
+
+      expect(controller.next()).toBe(true);
+      expect(navigate).toHaveBeenCalledWith("session", { sessionID: "one" });
+    } finally {
+      dispose();
+    }
+  });
+
+  it("wraps previous navigation from the first tab to the last", async () => {
+    const key = tabStorageKey({ projectID: "project-one", path: "" });
+    const storage = new Map<string, unknown>([
+      [
+        key,
+        persistedTabs([
+          { sessionID: "one", title: "One", lastActiveTs: 1 },
+          { sessionID: "two", title: "Two", lastActiveTs: 2 },
+          { sessionID: "three", title: "Three", lastActiveTs: 3 },
+        ]),
+      ],
+    ]);
+    const { api, navigate } = createApi({
+      routeSessionID: "one",
+      localSessions: {
+        one: { id: "one", title: "One" },
+        two: { id: "two", title: "Two" },
+        three: { id: "three", title: "Three" },
+      },
+      storage,
+    });
+    let controller!: ReturnType<typeof createSessionTabsController>;
+    const dispose = createRoot((dispose) => {
+      controller = createSessionTabsController(api);
+      return dispose;
+    });
+
+    try {
+      await vi.waitFor(() => {
+        expect(controller.activeRootID()).toBe("one");
+        expect(controller.tabs().map((item) => item.sessionID)).toEqual([
+          "one",
+          "two",
+          "three",
+        ]);
+      });
+
+      expect(controller.previous()).toBe(true);
+      expect(navigate).toHaveBeenCalledWith("session", { sessionID: "three" });
+    } finally {
+      dispose();
+    }
+  });
+
+  it("rejects navigation with one tab and closes the active visual tab", async () => {
+    const key = tabStorageKey({ projectID: "project-one", path: "" });
+    const storage = new Map<string, unknown>([
+      [
+        key,
+        persistedTabs([{ sessionID: "one", title: "One", lastActiveTs: 1 }]),
+      ],
+    ]);
+    const { api, navigate } = createApi({
+      routeSessionID: "one",
+      localSessions: { one: { id: "one", title: "One" } },
+      storage,
+    });
+    let controller!: ReturnType<typeof createSessionTabsController>;
+    const dispose = createRoot((dispose) => {
+      controller = createSessionTabsController(api);
+      return dispose;
+    });
+
+    try {
+      await vi.waitFor(() => {
+        expect(controller.activeRootID()).toBe("one");
+        expect(controller.tabs()).toHaveLength(1);
+      });
+
+      expect(controller.next()).toBe(false);
+      expect(controller.previous()).toBe(false);
+      expect(navigate).not.toHaveBeenCalled();
+
+      expect(controller.closeActive()).toBe(true);
+      expect(controller.tabs()).toEqual([]);
+      expect(navigate).toHaveBeenCalledWith("home");
+    } finally {
+      dispose();
+    }
+  });
+
   it("maps a child route to one active root tab", async () => {
     const sessionGet = vi.fn();
     const { api } = createApi({

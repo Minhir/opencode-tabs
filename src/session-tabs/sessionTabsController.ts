@@ -132,7 +132,51 @@ export function createSessionTabsController(api: TuiPluginApi) {
     });
   };
 
-  return { tabs, activeRootID, close };
+  const navigateBy = (offset: -1 | 1) => {
+    const currentTabs = tabs();
+    const currentActiveRootID = activeRootID();
+    let targetIndex: number;
+
+    if (currentActiveRootID === undefined) {
+      targetIndex = offset === 1 ? 0 : currentTabs.length - 1;
+    } else {
+      if (currentTabs.length < 2) return false;
+
+      const currentIndex = currentTabs.findIndex(
+        (tab) => tab.sessionID === currentActiveRootID,
+      );
+      if (currentIndex === -1) return false;
+
+      targetIndex =
+        (currentIndex + offset + currentTabs.length) % currentTabs.length;
+    }
+
+    const target = currentTabs[targetIndex];
+
+    if (!target) return false;
+
+    api.route.navigate("session", { sessionID: target.sessionID });
+    return true;
+  };
+
+  const closeActive = () => {
+    const sessionID = activeRootID();
+    if (!sessionID || !tabs().some((tab) => tab.sessionID === sessionID)) {
+      return false;
+    }
+
+    close(sessionID);
+    return true;
+  };
+
+  return {
+    tabs,
+    activeRootID,
+    close,
+    next: () => navigateBy(1),
+    previous: () => navigateBy(-1),
+    closeActive,
+  };
 }
 
 async function resolveRootTab(

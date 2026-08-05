@@ -17,9 +17,11 @@ const colors = {} as TuiThemeCurrent;
 function createApi({
   tabs = [],
   projectCurrent = vi.fn(async () => ({ data: { id: "project-one" } })),
+  registerLayer = vi.fn(() => () => undefined),
 }: {
   tabs?: Tab[];
   projectCurrent?: ReturnType<typeof vi.fn>;
+  registerLayer?: ReturnType<typeof vi.fn>;
 } = {}) {
   const key = tabStorageKey({ projectID: "project-one", path: "" });
   const storage = new Map<string, unknown>([[key, persistedTabs(tabs)]]);
@@ -57,6 +59,7 @@ function createApi({
         storage.set(storageKey, value),
     },
     event: { on: () => () => undefined },
+    keymap: { registerLayer },
     route: { current: { name: "home" }, navigate: vi.fn() },
     theme: { current: colors },
   } as unknown as TuiPluginApi;
@@ -71,14 +74,41 @@ const tab = (sessionID: string, title: string): Tab => ({
 });
 
 describe("SessionTabs rendering", () => {
+  it("unregisters its keymap layer on disposal", async () => {
+    const unregisterCommands = vi.fn();
+    const unregisterBindings = vi.fn();
+    const registerLayer = vi
+      .fn(() => () => undefined)
+      .mockReturnValueOnce(unregisterCommands)
+      .mockReturnValueOnce(unregisterBindings);
+    const api = createApi({ registerLayer });
+    const setup = await testRender(
+      () => <SessionTabs api={api} bindings={[]} />,
+      {
+        width: 40,
+        height: 4,
+      },
+    );
+
+    await setup.renderOnce();
+    expect(registerLayer).toHaveBeenCalledTimes(2);
+
+    setup.renderer.destroy();
+    expect(unregisterCommands).toHaveBeenCalledOnce();
+    expect(unregisterBindings).toHaveBeenCalledOnce();
+  });
+
   it("mounts a concrete root before persistence is available", async () => {
     const api = createApi({
       projectCurrent: vi.fn(() => new Promise<never>(() => undefined)),
     });
-    const setup = await testRender(() => <SessionTabs api={api} />, {
-      width: 40,
-      height: 4,
-    });
+    const setup = await testRender(
+      () => <SessionTabs api={api} bindings={[]} />,
+      {
+        width: 40,
+        height: 4,
+      },
+    );
 
     try {
       await setup.renderOnce();
@@ -100,10 +130,13 @@ describe("SessionTabs rendering", () => {
         tab("four", "Four"),
       ],
     });
-    const setup = await testRender(() => <SessionTabs api={api} />, {
-      width: 66,
-      height: 6,
-    });
+    const setup = await testRender(
+      () => <SessionTabs api={api} bindings={[]} />,
+      {
+        width: 66,
+        height: 6,
+      },
+    );
 
     try {
       const wideFrame = await setup.waitForFrame((frame) =>
