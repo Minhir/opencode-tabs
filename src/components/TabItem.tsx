@@ -102,6 +102,7 @@ export function TabItem(props: TabItemProps) {
         backgroundColor={backgroundColor()}
         onMouseUp={(event) => {
           if (event.button === 0) props.onSelect();
+          if (event.button === 1) props.onClose();
         }}
       >
         <Show when={props.status} keyed>
@@ -150,7 +151,7 @@ export function TabItem(props: TabItemProps) {
           flexShrink={0}
           onMouseUp={(event) => {
             event.stopPropagation();
-            if (event.button !== 0) return;
+            if (event.button !== 0 && event.button !== 1) return;
             props.onClose();
           }}
         >
