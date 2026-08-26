@@ -194,10 +194,15 @@ describe("TabItem interaction", () => {
       expect(onClose).toHaveBeenCalledOnce();
       expect(onSelect).toHaveBeenCalledOnce();
 
+      await setup.mockMouse.click(1, 0, MouseButtons.MIDDLE);
+      await setup.mockMouse.click(closeX, 0, MouseButtons.MIDDLE);
+      expect(onClose).toHaveBeenCalledTimes(3);
+      expect(onSelect).toHaveBeenCalledOnce();
+
       await setup.mockMouse.click(1, 0, MouseButtons.RIGHT);
       await setup.mockMouse.click(closeX, 0, MouseButtons.RIGHT);
       expect(onSelect).toHaveBeenCalledOnce();
-      expect(onClose).toHaveBeenCalledOnce();
+      expect(onClose).toHaveBeenCalledTimes(3);
     } finally {
       setup.renderer.destroy();
     }
